@@ -1,12 +1,25 @@
+import { SYSTEM_MODE } from "@/common/types/system.types";
 import { USER_ROLE } from "@/common/types/user.types";
+import { Profile } from "../profiles/profiles.types";
 
 export interface AddUserPayload {
   name: string;
   email: string;
-  profile: string;
+  profileIds: string[];
+  yoe: number;
+  modes: SYSTEM_MODE[];
+  subProfile?: string;
 }
 
 export interface AddUserResponse {
+  message: string;
+}
+
+export interface EditUserPayload extends AddUserPayload {
+  userId: string;
+}
+
+export interface EditUserResponse {
   message: string;
 }
 
@@ -14,10 +27,12 @@ export interface UserProfile {
   id: string;
   name: string;
   slug: string;
+  subProfiles?: UserProfile[];
 }
 
 export interface UserProfileResponse {
-  profiles: UserProfile[];
+  candidateProfiles: UserProfile[];
+  developerProfiles: UserProfile[];
 }
 
 export interface User {
@@ -25,13 +40,14 @@ export interface User {
   email: string;
   name: string;
   role: USER_ROLE;
-  profile: string;
+  modes: SYSTEM_MODE[];
+  yoe: number;
   createdAt: string;
   updatedAt: string;
-  totalPassSession: number;
-  totalFailedSession: number;
-  totalSessions: number;
-  totalInProgressSession: number;
+
+  userProfiles: {
+    profile: Profile;
+  }[];
 }
 
 export interface GetUsersResponse {
@@ -62,6 +78,7 @@ export type GetUserDetailsResponse = User;
 
 export interface GetAllSessionsOfUserPayload {
   userId: string;
+  mode?: SYSTEM_MODE;
 }
 
 export type GetAllSessionsOfUserResponse = {
@@ -93,6 +110,7 @@ export interface SessionDetails {
   transcript: TranscriptEntry[] | null;
   audioUrl: string | null;
   createdAt: string;
+  type: SYSTEM_MODE;
   updatedAt: string;
   report: Report;
 }
@@ -133,6 +151,7 @@ export interface Report {
   createdAt: string;
   updatedAt: string;
   topicEvaluations: TopicEvaluation[];
+  rawReportOutput: any;
 }
 
 export interface TopicEvaluation {

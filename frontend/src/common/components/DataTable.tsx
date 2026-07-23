@@ -1,7 +1,7 @@
 "use client";
 
 import DataTable, { TableColumn } from "react-data-table-component";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import clsx from "clsx";
 import Loader from "./Loader";
 import {
@@ -26,7 +26,7 @@ type PaginationProps = {
   onPerPageChange?: (newPerPage: number, page: number) => void;
 };
 
-type CommonTableProps<T> = {
+type CommonTableProps<T> = Readonly<{
   className?: string;
   columns: TableColumn<T>[];
   data: T[];
@@ -45,7 +45,19 @@ type CommonTableProps<T> = {
 
   pagination?: boolean;
   paginationOptions?: PaginationProps;
-};
+
+  enableScrollY?: boolean;
+  scrollHeight?: string; // e.g. "400px"
+
+  selectableRows?: boolean;
+  selectableRowSelected?: (row: T) => boolean;
+  onSelectedRowsChange?: (rows: T[]) => void;
+  secondaryActionButton?: {
+    label: string;
+    onClick: () => void;
+  };
+  toggleCleared?: boolean;
+}>;
 
 const customStyles = {
   table: {
@@ -104,6 +116,13 @@ export default function CommonTable<T>({
   className,
   onRowClicked,
   loading,
+  enableScrollY,
+  scrollHeight,
+  secondaryActionButton,
+  selectableRows,
+  selectableRowSelected,
+  onSelectedRowsChange,
+  toggleCleared,
 }: CommonTableProps<T>) {
   const [openRowId, setOpenRowId] = useState<number | null>(null);
 
@@ -112,7 +131,7 @@ export default function CommonTable<T>({
         name: "",
         width: "80px",
         cell: (row: any, index: number) => (
-          <ActionCell
+          <ActionCellWrapper
             row={row}
             index={index}
             openRowId={openRowId}
@@ -128,20 +147,29 @@ export default function CommonTable<T>({
   return (
     <div className={clsx("w-full", className)}>
       {/* Header */}
-      {title && actionButton && (
+      {(title || actionButton || secondaryActionButton) && (
         <div className="flex justify-between items-center mb-4 px-2">
           {title && (
             <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
           )}
-
-          {actionButton && (
-            <button
-              onClick={actionButton.onClick}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-            >
-              {actionButton.label}
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {secondaryActionButton && (
+              <button
+                onClick={secondaryActionButton.onClick}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition"
+              >
+                {secondaryActionButton.label}
+              </button>
+            )}
+            {actionButton && (
+              <button
+                onClick={actionButton.onClick}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+              >
+                {actionButton.label}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -158,9 +186,22 @@ export default function CommonTable<T>({
           paginationPerPage={paginationOptions?.perPage}
           onChangePage={paginationOptions?.onPageChange}
           onChangeRowsPerPage={paginationOptions?.onPerPageChange}
+          selectableRows={selectableRows}
+          selectableRowsComponentProps={{
+            className: 'w-5 h-5'
+          }}
+          selectableRowSelected={selectableRowSelected}
+          onSelectedRowsChange={(state) => {
+            onSelectedRowsChange?.(state.selectedRows);
+          }}
+          clearSelectedRows={toggleCleared}
           highlightOnHover
           responsive
           progressPending={loading}
+          fixedHeader={enableScrollY}
+          fixedHeaderScrollHeight={
+            enableScrollY ? (scrollHeight ?? "400px") : undefined
+          }
           customStyles={customStyles}
           progressComponent={
             <div className="flex justify-center items-center p-6 min-h-100">
@@ -173,64 +214,167 @@ export default function CommonTable<T>({
   );
 }
 
-const ActionCell = ({
+function ActionCellWrapper({
   row,
   index,
   openRowId,
   setOpenRowId,
   rowActions,
-}: {
+}: Readonly<{
   row: any;
   index: number;
   openRowId: number | null;
   setOpenRowId: (id: number | null) => void;
   rowActions: RowAction<any>[];
-}) => {
+}>) {
   const open = openRowId === index;
 
   const { refs, floatingStyles } = useFloating({
     placement: "bottom-end",
     strategy: "fixed",
-    middleware: [offset(6), flip(), shift()],
+    middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
 
+  const isPositioned =
+    floatingStyles.top != null && floatingStyles.left != null;
+
+  /**
+   * Close on outside click
+   */
+  useEffect(() => {
+    if (!open) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as Node;
+
+      const referenceEl:any = refs.reference.current;
+      const floatingEl = refs.floating.current;
+
+      if (referenceEl?.contains?.(target) || floatingEl?.contains?.(target)) {
+        return;
+      }
+
+      setOpenRowId(null);
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpenRowId(null);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open, refs, setOpenRowId]);
+
   return (
     <>
+      {/* Trigger */}
       <div ref={refs.setReference}>
         <button
           onClick={() => setOpenRowId(open ? null : index)}
-          className="text-lg w-10 h-10 cursor-pointer bg-gray-100/60 rounded-xl"
+          className={`
+            w-9 h-9
+            flex items-center justify-center
+            rounded-xl
+            border border-transparent
+            transition-all duration-200
+            active:scale-95
+
+            ${
+              open
+                ? "bg-zinc-200 text-zinc-900 shadow-sm"
+                : `
+                  bg-zinc-100/70
+                  text-zinc-600
+                  hover:bg-zinc-200
+                  hover:text-zinc-900
+                `
+            }
+          `}
         >
-          ⋮
+          <span className="text-lg leading-none">⋮</span>
         </button>
       </div>
 
+      {/* Dropdown */}
       {open &&
         createPortal(
           <div
             ref={refs.setFloating}
             style={{
               ...floatingStyles,
-              position: "fixed", // ✅ must match strategy
+              position: "fixed",
+              visibility: isPositioned ? "visible" : "hidden",
             }}
-            className="z-50 w-32 bg-white border rounded shadow"
+            className={`
+              z-50 w-44
+              overflow-hidden
+              rounded-2xl
+
+              border border-zinc-200/80
+              bg-white/95
+              backdrop-blur-xl
+
+              shadow-[0_12px_40px_rgba(0,0,0,0.12)]
+
+              origin-top-right
+              transition-all duration-150
+
+              animate-in fade-in zoom-in-95
+            `}
           >
-            {rowActions.map((action, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  action.onClick(row);
-                  setOpenRowId(null);
-                }}
-                className="block w-full text-left px-3 py-2 hover:bg-gray-100"
-              >
-                {action.label}
-              </button>
-            ))}
+            <div className="py-1.5">
+              {rowActions.map((action) => (
+                <button
+                  key={action.label}
+                  onClick={() => {
+                    action.onClick(row);
+                    setOpenRowId(null);
+                  }}
+                  className="
+                    group
+                    w-full
+                    flex items-center gap-3
+
+                    px-4 py-2.5
+                    text-sm font-medium
+                    text-zinc-700
+
+                    transition-all duration-150
+
+                    hover:bg-zinc-100
+                    hover:text-zinc-950
+
+                    active:scale-[0.98]
+                    cursor-pointer
+                  "
+                >
+                  <span
+                    className="
+                      w-1.5 h-1.5
+                      rounded-full
+                      bg-zinc-400
+                      transition-colors
+                      group-hover:bg-zinc-700
+                    "
+                  />
+
+                  {action.label}
+                </button>
+              ))}
+            </div>
           </div>,
           document.body,
         )}
     </>
   );
-};
+}

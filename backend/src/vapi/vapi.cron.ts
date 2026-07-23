@@ -25,15 +25,19 @@ export class VapiCron {
       for (const webhook of missedStartCallWebhooks) {
         const sessionId = webhook.sessionId;
         const payload = (webhook as any).payload as VapiEndOfCallReport;
-        await this.sessionsService.startSessionFromWebhook(
-          sessionId,
-          payload.message.call.id,
-        );
+        try {
+          await this.sessionsService.startSessionFromWebhook(
+            sessionId,
+            payload.message.call.id,
+          );
 
-        await this.vapiService.deleteWebhooksForSession({
-          id: webhook.id,
-        });
-        processedCount++;
+          await this.vapiService.deleteWebhooksForSession({
+            id: webhook.id,
+          });
+          processedCount++;
+        } catch (error) {
+          console.error(`Error processing webhook ${webhook.id}:`, error);
+        }
       }
       console.log(`Processed ${processedCount} missed start call webhooks`);
     }
@@ -48,18 +52,22 @@ export class VapiCron {
         const sessionId = webhook.sessionId;
         const payload = (webhook as any).payload as VapiEndOfCallReport;
         const totalCost = payload.message.cost * 1000;
-        await this.sessionsService.endSessionFromWebhook({
-          sessionId,
-          messages: payload.message.messages,
-          recordingUrl: payload.message.recordingUrl,
-          cost: totalCost, // fallback to top-level cost if call.cost is not available
-          callDurationInMs: payload.message.durationMs,
-        });
+        try {
+          await this.sessionsService.endSessionFromWebhook({
+            sessionId,
+            messages: payload.message.messages,
+            recordingUrl: payload.message.recordingUrl,
+            cost: totalCost, // fallback to top-level cost if call.cost is not available
+            callDurationInMs: payload.message.durationMs,
+          });
 
-        await this.vapiService.deleteWebhooksForSession({
-          id: webhook.id,
-        });
-        processedCount++;
+          await this.vapiService.deleteWebhooksForSession({
+            id: webhook.id,
+          });
+          processedCount++;
+        } catch (error) {
+          console.error(`Error processing webhook ${webhook.id}:`, error);
+        }
       }
       console.log(`Processed ${processedCount} missed end call webhooks`);
     }

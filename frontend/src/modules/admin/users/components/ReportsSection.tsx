@@ -11,6 +11,9 @@ import ErrorCard from "@/common/components/ErrorCard";
 import { Button } from "@/common/components/Button";
 import { TbTrash } from "react-icons/tb";
 import { RiProgress6Line } from "react-icons/ri";
+import AiTrainingReport from "./CandidateReport";
+import { SYSTEM_MODE } from "@/common/types/system.types";
+import { getErrorMessage } from "@/common/api/client";
 
 interface Props {
   sessionNumber: number;
@@ -46,7 +49,7 @@ export const SessionReportAccordion: React.FC<Props> = ({
       )}
       {session.status === "IN_PROGRESS" && (
         <div className="flex justify-center items-center gap-2">
-          <RiProgress6Line size={30}/> Session in progress
+          <RiProgress6Line size={30} /> Session in progress
         </div>
       )}
     </Accordion>
@@ -55,6 +58,7 @@ export const SessionReportAccordion: React.FC<Props> = ({
 
 const SessionReportContent = ({ sessionId }: { sessionId: string }) => {
   const { data, isLoading, error } = useGetSessionDetails({ sessionId });
+  const sessionType = data?.data?.type || "--";
 
   if (isLoading) {
     return (
@@ -65,7 +69,7 @@ const SessionReportContent = ({ sessionId }: { sessionId: string }) => {
   }
 
   if (error) {
-    return <ErrorCard message={error?.response?.data?.message} />;
+    return <ErrorCard message={getErrorMessage(error?.response?.data?.message || "")} />;
   }
 
   return (
@@ -76,11 +80,15 @@ const SessionReportContent = ({ sessionId }: { sessionId: string }) => {
       {/* TRANSCRIPT */}
       <Transcript
         transcripts={data?.data?.transcript || []}
-        className="max-h-100 flex-none"
+        className="max-h-200 flex-none"
       />
 
       {/* REPORT */}
-      <SessionReportDetails report={data?.data?.report || null} />
+      {sessionType === SYSTEM_MODE.AI_TRAINING ? (
+        <AiTrainingReport data={data?.data?.report?.rawReportOutput} />
+      ) : (
+        <SessionReportDetails report={data?.data?.report || null} />
+      )}
     </div>
   );
 };

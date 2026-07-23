@@ -18,11 +18,15 @@ enum Role {
   ADMIN
 }
 
+enum SYSTEM_MODE {
+  BOOTCAMP
+  AI_TRAINING
+}
+
 enum SessionStatus {
   CREATED
   IN_PROGRESS
   COMPLETED
-  PAUSED
 }
 
 enum CandidateProfile {
@@ -34,15 +38,60 @@ enum CandidateProfile {
   DEMAND_GENERATION
 }
 
+enum DeveloperSubProfile {
+  GENERAL
+  AI_ENGINEER
+  APPLIED_AI_ENGINEER
+  APPLIED_LLM_ENGINEER
+  FULL_STACK_AI_ENGINEER
+  AI_BACKEND_ENGINEER
+  AGENTIC_AI_ENGINEER
+  GENERATIVE_AI_ENGINEER
+}
+
 enum WebhookType {
   CALL_ENDED
   CALL_STARTED
+}
+
+enum EvaluationCriteria {
+  TECHNICAL
+  CONCEPTUAL
+  STRATEGICAL
 }
 
 type TopicEvaluation {
   topicId       String
   passed        Boolean
   topicFeedback String
+}
+
+model Profiles {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  title              String
+  evaluationCriteria EvaluationCriteria // store the evaluation criteria for this profile as JSON
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userProfiles UserProfiles[]
+  sessions     Sessions[]
+}
+
+model UserProfiles {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId    String @db.ObjectId
+  profileId String @db.ObjectId
+
+  user    Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile Profiles @relation(fields: [profileId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, profileId]) // prevents duplicate mapping
 }
 
 model Users {
@@ -53,11 +102,12 @@ model Users {
   password String
   role     Role    @default(USER)
 
-  profile CandidateProfile?
-
   refreshToken          String    @default("")
   refreshTokenRotatedAt DateTime?
   cachedAccessToken     String?
+
+  modes SYSTEM_MODE[] // list of modes the user has access to
+  yoe   Int           @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -65,6 +115,8 @@ model Users {
   sessions    Sessions[]
   resetTokens ResetToken[]
   reports     Reports[]
+
+  userProfiles UserProfiles[]
 }
 
 model Sessions {
@@ -76,7 +128,11 @@ model Sessions {
   status SessionStatus @default(CREATED)
 
   // videos used in this session
-  videoIds String[] @db.ObjectId
+  videoIds String[]    @db.ObjectId
+  type     SYSTEM_MODE
+
+  profileId String?   @db.ObjectId
+  profile   Profiles? @relation(fields: [profileId], references: [id])
 
   callId         String? // vapi call ID for this session
   callCost       Float? // cost of the call from vapi
@@ -98,10 +154,8 @@ model Sessions {
 model VideosMetadata {
   id String @id @default(auto()) @map("_id") @db.ObjectId
 
-  title    String
-  url      String
-  duration Int // duration in seconds
-  topics   String[] // list of topics covered in the video
+  title String
+  type  SYSTEM_MODE
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -114,13 +168,15 @@ model Reports {
   session   Sessions @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   userId String @db.ObjectId
-  user   Users  @relation(fields: [userId], references: [id])
+  user   Users  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // TODO: improve this later
   topicEvaluations TopicEvaluation[]
 
   overAllResult   Boolean
   overAllFeedback String
+
+  rawReportOutput Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

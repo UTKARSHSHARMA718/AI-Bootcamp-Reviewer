@@ -3,9 +3,9 @@ import { Sidebar } from "@/modules/admin/dashboard/components/Sidebar";
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-gray-100">
       <Sidebar className="w-2xs shrink-0" />

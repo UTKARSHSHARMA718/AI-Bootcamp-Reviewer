@@ -30,14 +30,30 @@ export const getVapiConfig = ({
     },
     startSpeakingPlan: {
       smartEndpointingPlan: {
-        provider: 'vapi',
+        provider: 'livekit',
+        // Sigmoid function: only triggers quickly when VAPI is 70%+ confident
+        // the turn is over. At lower confidence it waits up to ~3 seconds.
+        // This prevents the bot from cutting in during mid-answer thinking pauses.
+        waitFunction: '3000 / (1 + exp(-10 * (x - 0.7)))',
       },
-      waitSeconds: 4.0,
+      transcriptionEndpointingPlan: {
+        // Wait 0.8s after a sentence looks complete (has punctuation)
+        // Catches cases where candidate adds "...and also..." after a pause
+        onPunctuationSeconds: 0.8,
+        // Wait 2.5s when user trails off without clear punctuation (thinking pauses)
+        // This is the key setting for interviews — candidates pause 2-4s mid-thought
+        onNoPunctuationSeconds: 2.5,
+        // Wait 1s after numbers (version numbers, metrics, etc.)
+        onNumberSeconds: 1.0,
+      },
+      waitSeconds: 3.0, // absolute fallback if both plans fail
     },
     stopSpeakingPlan: {
-      numWords: 1,
-      voiceSeconds: 0.5,
-      backoffSeconds: 3.0,
+      // Require at least 2 words to trigger barge-in detection.
+      // Filters out single filler words like 'um', 'hmm', 'so' during thinking pauses.
+      numWords: 2,
+      voiceSeconds: 0.3,
+      backoffSeconds: 5.0, // longer backoff = more room for user to continue speaking
     },
 
     maxDurationSeconds: 5400,
@@ -64,6 +80,10 @@ export const getVapiConfig = ({
             prompt:
               "I'll end the call now. You can reach the Training Department for any further assistance.",
           },
+          {
+            type: 'tool',
+            tool: { type: 'endCall' },
+          },
         ],
       },
     ],
@@ -78,6 +98,11 @@ export const getVapiConfig = ({
           content: prompt,
         },
       ],
+      tools: [
+        {
+          type: 'endCall',
+        },
+      ],
     },
     voice: {
       provider: voiceProps.neha.provider,
@@ -88,6 +113,6 @@ export const getVapiConfig = ({
     backgroundSound: 'off',
     firstMessage: `Hi ${
       userName
-    }, I'm ${voiceProps.neha.name} from the Training Department at HestaBit. I'll be conducting your bootcamp review today. Please ensure you speak clearly and avoid any unfair practices during the session, as that may lead to disqualification. Shall we begin?`,
+    }, I'm ${voiceProps.neha.name} from the Training Department at HestaBit. I'll be conducting your review today. Please ensure you speak clearly and avoid any unfair practices during the session, as that may lead to disqualification. Shall we begin?`,
   };
 };

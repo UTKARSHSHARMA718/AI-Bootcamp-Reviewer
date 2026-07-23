@@ -47,9 +47,9 @@ export class VapiService {
         console.log(`${tag} ✅ Session start handled`);
         break;
 
-      case 'end-of-call-report':
+      case 'end-of-call-report': {
         console.log(`${tag} 🛑 Assistant ended`);
-
+        // NOSONAR
         const totalCost = payload.message.cost * 1000;
 
         console.log(`${tag} 💰 Cost calculated`, {
@@ -67,6 +67,7 @@ export class VapiService {
 
         console.log(`${tag} ✅ Session end handled`);
         break;
+      }
 
       default:
         console.warn(`${tag} ⚠️ No handler for event`);

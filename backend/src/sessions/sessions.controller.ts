@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { VideosService } from 'src/videos/videos.service';
 import { GetTopicsDto } from './dtos/get-topics.dto';
-import { StartSessionDto } from './dtos/start-session.dto';
+import { StartBootcampSessionDto } from './dtos/start-bootcamp-session.dto';
 import { SessionsService } from './sessions.service';
 import { Request, Response } from 'express';
 import { GetSessionDto } from './dtos/get-session.dto';
@@ -22,6 +22,8 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from '@prisma/client';
 import { join } from 'path';
 import { createReadStream, existsSync } from 'fs';
+import { GetUserSessionDto } from './dtos/get-user-session.dto';
+import { GetSessionsDto } from './dtos/get-sessions.dto';
 
 @Controller('sessions')
 export class SessionsController {
@@ -29,13 +31,6 @@ export class SessionsController {
     private readonly videosService: VideosService,
     private readonly sessionsService: SessionsService,
   ) {}
-
-  @Roles(Role.USER)
-  @Get('prompt-context')
-  async getPromptContext(@Req() req: Request) {
-    const userId = req.user.userId;
-    return this.sessionsService.getPreviousSessionsDetails(userId);
-  }
 
   @Roles(Role.USER, Role.ADMIN)
   @Get('/c/:sessionId')
@@ -57,7 +52,7 @@ export class SessionsController {
     return this.sessionsService.getCandidateSessionDetails(sessionId);
   }
 
-  @Roles(Role.USER)
+  @Roles(Role.ADMIN)
   @Get('topics')
   @UsePipes(
     new ValidationPipe({
@@ -68,46 +63,34 @@ export class SessionsController {
       },
     }),
   )
-  async getTopics(@Query() body: GetTopicsDto, @Req() req: Request) {
-    const userId = req.user.userId;
-    const topics = await this.videosService.getTopics({
-      page: body.page,
-      pageSize: body.pageSize,
-      select: {
-        title: true,
-        id: true,
+  async getTopics(@Query() query: GetTopicsDto) {
+    // ----------------------------------------
+    // ADMIN FLOW
+    // ----------------------------------------
+    // Admin gets full control (sorted data, no restrictions)
+    const t = await this.videosService.getTopics({
+      page: query.page,
+      pageSize: query.pageSize,
+      where: {
+        type: query.mode, // filter topics by mode
       },
+      select: {
+        id: true,
+        title: true,
+      },
+      orderBy: [
+        {
+          createdAt: 'desc',
+        },
+        {
+          id: 'desc',
+        },
+      ],
     });
-
-    const topicIds = topics.topics.map((t) => t.id);
-
-    const topicsStatus = await this.sessionsService.getTopicsStatus(
-      topicIds,
-      userId,
-    );
-
-    // Convert to map for O(1) lookup
-    const statusMap = new Map(
-      topicsStatus.map((status) => [status.id, status]),
-    );
-
-    const topicsWithStatus = topics.topics.map((topic) => {
-      const status = statusMap.get(topic.id);
-
-      return {
-        ...topic,
-        covered: status?.covered ?? false,
-        isPass: status?.isPass ?? null,
-      };
-    });
-
-    return {
-      ...topics,
-      topics: topicsWithStatus,
-    };
+    return t;
   }
 
-  @Roles(Role.USER)
+  @Roles(Role.ADMIN)
   @Post('')
   @UsePipes(
     new ValidationPipe({
@@ -115,41 +98,38 @@ export class SessionsController {
       transform: true,
     }),
   )
-  async startSession(@Body() body: StartSessionDto, @Req() req: Request) {
-    const userId = req.user.userId;
+  async createSession(@Body() body: StartBootcampSessionDto) {
     return this.sessionsService.createSession({
       videoIds: body.topicIds,
-      userId,
+      candidateId: body.candidateId,
+      mode: body.mode,
+      isSelectAll: body.isSelectAll,
+      profileId: body.profileId,
     });
   }
 
-  @Roles(Role.USER)
-  @Get('history')
-  async getSessionsHistory(@Req() req: Request) {
-    const userId = req.user.userId;
-    return this.sessionsService.getSessionsHistory(userId);
-  }
+  // @Roles(Role.USER)
+  // @Post('ai-training')
+  // async startAiTrainingSession(@Req() req: Request) {
+  //   const userId = req.user.userId;
+  //   return this.sessionsService.createAiTrainingSession(userId);
+  // }
+
+  // @Roles(Role.USER)
+  // @Get('history')
+  // async getSessionsHistory(@Req() req: Request) {
+  //   const userId = req.user.userId;
+  //   return this.sessionsService.getSessionsHistory(userId);
+  // }
 
   @Roles(Role.ADMIN, Role.USER)
   @Get('user/:userId')
-  async getSessionsByUserId(@Param('userId') userId: string) {
-    return this.sessionsService.getSessionsByUserId(userId);
-  }
-
-  @Post('test/report')
-  @Public()
-  async testReport(@Body() body: any) {
-    return this.sessionsService.test(
-      body.transcript,
-      body.topics,
-      body.profile,
-    );
-  }
-
-  @Get('prompt/:sessionId')
-  @Roles(Role.USER)
-  async getPrompt(@Param('sessionId') sessionId: string) {
-    return this.sessionsService.getAiPromptForSession(sessionId);
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async getSessionsByUserId(
+    @Param('userId') userId: string,
+    @Query() query: GetUserSessionDto,
+  ) {
+    return this.sessionsService.getSessionsByUserId(userId, query.mode);
   }
 
   @Delete('/:sessionId')
@@ -210,7 +190,6 @@ export class SessionsController {
       totalBytes += chunk.length;
     });
 
-    console.log({ totalBytes });
     req.on('end', () => {
       res.set({
         'Cache-Control': 'no-store',
@@ -227,5 +206,32 @@ export class SessionsController {
         message: 'Upload failed',
       });
     });
+  }
+
+  @Get('')
+  @Roles(Role.USER)
+  @UsePipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  )
+  async getAllSessions(@Query() query: GetSessionsDto, @Req() req: Request) {
+    const user = req.user;
+    return this.sessionsService.getSessions(
+      {
+        type: query.mode ?? undefined,
+        userId: user.userId,
+        status: query.status ?? undefined,
+      },
+      {
+        select: {
+          id: true,
+          type: true,
+          createdAt: true,
+          profileId: true,
+        },
+      },
+    );
   }
 }

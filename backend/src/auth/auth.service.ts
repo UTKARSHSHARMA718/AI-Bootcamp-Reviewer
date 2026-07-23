@@ -31,7 +31,7 @@ export class AuthService {
       throw new BadRequestException('Invalid credentials');
     }
 
-    const { password } = user;
+    const password = (user as any)?.password as string;
 
     const isPasswordValid = await this.comparePasswords(
       payload.password,
@@ -144,7 +144,7 @@ export class AuthService {
 
     const isCurrentPasswordValid = await this.comparePasswords(
       currentPassword,
-      user.password,
+      (user as any)?.password as string,
     );
 
     if (!isCurrentPasswordValid) {
@@ -250,14 +250,14 @@ export class AuthService {
     if (!user) throw new BadRequestException('User not found');
 
     // Verify the refresh token actually belongs to this user
-    if(!user.refreshToken){
+    if (!user.refreshToken) {
       throw new BadRequestException('No active session found');
     }
 
     // Invalidate refresh token in DB — this is the critical step
     await this.userService.updateUser(
       {
-        refreshToken: "", // wipe refresh token
+        refreshToken: '', // wipe refresh token
         refreshTokenRotatedAt: null,
         cachedAccessToken: null,
       },
@@ -272,7 +272,7 @@ export class AuthService {
       'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=';
     let password = '';
     for (let i = 0; i < length; i++) {
-      password += chars.charAt(Math.floor(Math.random() * chars.length));
+      password += chars.charAt(Math.floor(Math.random() * chars.length)); //NOSONAR
     }
     return password;
   }

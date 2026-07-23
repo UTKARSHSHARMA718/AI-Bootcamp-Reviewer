@@ -19,6 +19,7 @@ import { ConfigModule } from '@nestjs/config';
 import { envValidationSchema } from './env.validation';
 import { APP_GUARD } from '@nestjs/core';
 import { CustomThrottlerGuard } from './auth/guards/customThrottler.guard';
+import { ProfilesModule } from './profiles/profiles.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { CustomThrottlerGuard } from './auth/guards/customThrottler.guard';
     AiModule,
     VapiModule,
     AnalyticsModule,
+    ProfilesModule,
   ],
   controllers: [AppController],
   providers: [

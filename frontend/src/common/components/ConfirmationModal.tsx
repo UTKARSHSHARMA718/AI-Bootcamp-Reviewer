@@ -23,7 +23,7 @@ export default function ConfirmationModal({
   onConfirm,
   confirmText = "Confirm",
   cancelText = "Cancel",
-}: ConfirmationModalProps) {
+}: Readonly<ConfirmationModalProps>) {
   return (
     <CommonModal
       isOpen={isOpen}

@@ -8,6 +8,7 @@ import { VapiModule } from 'src/vapi/vapi.module';
 import { AiModule } from 'src/ai/ai.module';
 import { ReportsModule } from 'src/reports/reports.module';
 import { UsersModule } from 'src/users/users.module';
+import { ProfilesModule } from 'src/profiles/profiles.module';
 
 @Module({
   providers: [SessionsService, SessionsRepository],
@@ -18,6 +19,7 @@ import { UsersModule } from 'src/users/users.module';
     VideosModule,
     UsersModule,
     PrismaModule,
+    ProfilesModule,
     forwardRef(() => VapiModule), // Use forwardRef here as well
   ],
   exports: [SessionsService],

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { ROUTES } from "@/common/config/constant";
 
 export default function UnauthorizedPage() {
   const { data: session } = useSession();
@@ -9,9 +10,9 @@ export default function UnauthorizedPage() {
   const role = session?.user?.role;
 
   const getDashboardRoute = () => {
-    if (role === "admin") return "/admin/dashboard";
-    if (role === "candidate") return "/candidate/dashboard";
-    return "/login";
+    if (role === "admin") return ROUTES.ADMIN.USERS_MANAGEMENT;
+    if (role === "candidate") return ROUTES.CANDIDATE.MODES;
+    return ROUTES.COMMON.LOGIN;
   };
 
   return (

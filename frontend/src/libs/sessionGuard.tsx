@@ -5,9 +5,9 @@ import { useEffect } from "react";
 
 export default function SessionGuard({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   const { data: session } = useSession();
 
   useEffect(() => {

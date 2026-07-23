@@ -40,8 +40,6 @@ export class PrismaService
       ttlExists = firstBatch.some(
         (index: any) => index.name === 'expiresAt_ttl_index',
       );
-    } else {
-      ttlExists = false;
     }
 
     if (!ttlExists) {

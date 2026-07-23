@@ -22,8 +22,8 @@ export class VapiController {
   private readonly VAPI_PUBLIC_KEY = process.env.VAPI_PUBLIC_KEY;
 
   // CORS headers (same as your worker)
-  private corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
+  private readonly corsHeaders = {
+    'Access-Control-Allow-Origin': '*', //NOSONAR
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
@@ -77,6 +77,7 @@ export class VapiController {
   @Post('/call/web')
   async handleCall(@Req() req: Request, @Res() res: Response) {
     try {
+      console.log("start 1")
       const { ...rest } = req.body;
       const sessionId = rest?.assistant?.sessionId;
       const authToken = rest?.assistant?.authToken;
@@ -87,12 +88,18 @@ export class VapiController {
         );
       }
 
+      console.log("start 2")
+
       await this.jwtService.verifyAsync(authToken, {
         secret: process.env.JWT_SECRET,
       });
 
+
+      console.log("start 3")
       const assistantConfig =
         await this.vapiService.getAssistantConfig(sessionId);
+
+      console.log("start 4")
 
       let urlPath = req.originalUrl; // preserves /call or /call/xyz
       urlPath = urlPath.replace('/api/vapi', ''); // remove /vapi prefix

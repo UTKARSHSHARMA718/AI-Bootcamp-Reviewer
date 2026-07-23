@@ -1,31 +1,24 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
   Param,
+  Put,
   Query,
-  Req,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { Request } from 'express';
 import { GetUsersDto } from './dtos/get-users.dto';
 import { Role } from '@prisma/client';
 import { Roles } from 'src/auth/decorators/roles.decorator';
+import { UpdateUserDto } from './dtos/update-users.dto';
 
 @Roles(Role.ADMIN)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-
-  @Get('profile')
-  async getUserProfile(@Req() req: Request) {
-    const { userId } = req.user;
-    return this.usersService.getUserProfile({
-      id: userId,
-    });
-  }
 
   @Get('/:id')
   async getUserDetails(@Param('id') userId: string) {
@@ -45,21 +38,16 @@ export class UsersController {
     }),
   )
   async getUsers(@Query() query: GetUsersDto) {
-    const { users, total } = await this.usersService.getUsersWithMetadata({
+    const { users, total } = await this.usersService.getUsers({
       where: {
         role: {
           in: [Role.USER],
         },
       },
       include: {
-        sessions: {
+        userProfiles: {
           select: {
-            report: {
-              select: {
-                overAllResult: true,
-              },
-            },
-            status: true,
+            profile: true,
           },
         },
       },
@@ -77,9 +65,16 @@ export class UsersController {
     return this.usersService.deleteUser({ id });
   }
 
+  @Put(':id')
+  async updateUser(@Param('id') id: string, @Body() body: UpdateUserDto) {
+    return this.usersService.updateUserWithProfile(body, {
+      id,
+    });
+  }
+
   @Get('profiles/list')
   async getUserProfiles() {
     const profiles = await this.usersService.getUserProfiles();
-    return { profiles };
+    return profiles;
   }
 }

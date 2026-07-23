@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { Report } from "../users.type";
 import { Markdown } from "@/common/components/Markdown";
+import {
+  FiCheckSquare,
+  FiChevronDown,
+  FiChevronUp,
+  FiFileText,
+  FiMessageSquare,
+} from "react-icons/fi";
 
 interface Props {
   report: Report | null;
@@ -15,8 +22,9 @@ const SessionReportDetails: React.FC<Props> = ({ report }) => {
 
   if (!report) {
     return (
-      <div className="p-6 text-sm text-gray-500 text-center">
-        Report not generated yet.
+      <div className="flex flex-col items-center justify-center gap-3 py-14 text-zinc-600">
+        <FiFileText className="w-8 h-8 opacity-40" />
+        <p className="text-sm">Report not generated yet.</p>
       </div>
     );
   }
@@ -32,42 +40,50 @@ const SessionReportDetails: React.FC<Props> = ({ report }) => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Overall Result */}
-      <div className="flex items-center justify-between bg-gray-50 border rounded-lg px-4 py-3">
-        <div>
-          <p className="text-sm text-gray-500">Overall Result</p>
+    <div className="space-y-5">
+      {/* Overall Result + Summary row */}
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Overall Result pill */}
+        <div className="flex items-center gap-3 flex-1 min-w-0 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 shrink-0">
+            Overall Result
+          </p>
+          <span
+            className={`ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide border ${
+              report.overAllResult
+                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                : "bg-red-500/10 text-red-400 border-red-500/25"
+            }`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                report.overAllResult ? "bg-emerald-400" : "bg-red-400"
+              }`}
+            />
+            {report.overAllResult ? "PASSED" : "FAILED"}
+          </span>
         </div>
 
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold ${
-            report.overAllResult
-              ? "bg-green-100 text-green-700"
-              : "bg-red-100 text-red-700"
-          }`}
-        >
-          {report.overAllResult ? "PASSED" : "FAILED"}
-        </span>
-      </div>
-
-      {/* Summary */}
-      <div className="flex gap-6 text-sm">
-        <div className="bg-green-50 text-green-700 px-3 py-2 rounded-md font-medium">
-          Passed Topics: {passCount}
-        </div>
-
-        <div className="bg-red-50 text-red-700 px-3 py-2 rounded-md font-medium">
-          Failed Topics: {failCount}
+        {/* Pass / Fail counts */}
+        <div className="flex gap-2.5">
+          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            {passCount} Passed
+          </div>
+          <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-400 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+            {failCount} Failed
+          </div>
         </div>
       </div>
 
       {/* Overall Feedback */}
-      <div>
-        <p className="text-sm font-semibold text-gray-800 mb-2">
+      <div className="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 space-y-3">
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1.5">
+          <FiMessageSquare className="w-2.75 h-2.75 text-zinc-500" />
           Overall Feedback
-        </p>
-
-        <div className="bg-gray-50 border rounded-lg p-4 text-sm text-gray-700 leading-relaxed break-words whitespace-pre-line">
+        </h3>
+        <div className="text-sm text-zinc-300 leading-relaxed break-words whitespace-pre-line border-t border-zinc-800 pt-3">
           <Markdown>
             {report?.overAllFeedback || "No feedback available."}
           </Markdown>
@@ -76,48 +92,68 @@ const SessionReportDetails: React.FC<Props> = ({ report }) => {
 
       {/* Topic Evaluations */}
       <div className="space-y-3">
-        <p className="text-sm font-semibold text-gray-800">Topic Evaluations</p>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1.5">
+          <FiCheckSquare className="w-2.75 h-2.75 text-zinc-500" />
+          Topic Evaluations
+        </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {report.topicEvaluations.map((topic) => {
             const expanded = expandedTopics[topic.topicId];
+            const isLong = topic.topicFeedback?.length > 180;
 
             return (
               <div
                 key={topic.topicId}
-                className="border rounded-lg p-4 bg-white shadow-sm transition hover:shadow-md"
+                className={`rounded-xl border bg-zinc-950 p-4 transition-all duration-150 hover:border-zinc-700 border-zinc-800`}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                  {/* Title */}
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-medium text-gray-900 truncate max-w-[220px]">
+                {/* Topic header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {/* Colored left indicator */}
+                    <span
+                      className={`shrink-0 w-1 h-4 rounded-full mt-0.5 ${
+                        topic.passed ? "bg-emerald-500" : "bg-red-500"
+                      }`}
+                    />
+                    <span className="font-semibold text-zinc-200 text-sm truncate max-w-48">
                       {topic.title}
                     </span>
-
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-semibold ${
-                        topic.passed
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      {topic.passed ? "PASS" : "FAIL"}
-                    </span>
                   </div>
+
+                  <span
+                    className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider border ${
+                      topic.passed
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
+                        : "bg-red-500/10 text-red-400 border-red-500/25"
+                    }`}
+                  >
+                    {topic.passed ? "PASS" : "FAIL"}
+                  </span>
                 </div>
 
                 {/* Feedback */}
-                <div className="mt-3 text-sm text-gray-600 leading-relaxed break-words whitespace-pre-line">
+                <div className="mt-3 text-xs text-zinc-400 leading-relaxed break-words whitespace-pre-line border-t border-zinc-800 pt-3">
                   <p className={expanded ? "" : "line-clamp-3"}>
                     {topic.topicFeedback}
                   </p>
 
-                  {topic.topicFeedback?.length > 180 && (
+                  {isLong && (
                     <button
                       onClick={() => toggleExpand(topic.topicId)}
-                      className="text-xs text-blue-600 mt-1 hover:underline"
+                      className="mt-2 text-[11px] font-semibold text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-1"
                     >
-                      {expanded ? "Show Less" : "Read More"}
+                      {expanded ? (
+                        <>
+                          <FiChevronUp className="w-[10px] h-[10px]" />
+                          Show Less
+                        </>
+                      ) : (
+                        <>
+                          <FiChevronDown className="w-[10px] h-[10px] rotate-180" />
+                          Read More
+                        </>
+                      )}
                     </button>
                   )}
                 </div>

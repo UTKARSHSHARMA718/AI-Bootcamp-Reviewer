@@ -4,6 +4,7 @@ import CommonTable from "@/common/components/DataTable";
 import { useRouter } from "next/navigation";
 import { TableColumn } from "react-data-table-component";
 import { User } from "../users.type";
+import { ROUTES } from "@/common/config/constant";
 
 const columns: TableColumn<User>[] = [
   {
@@ -15,45 +16,34 @@ const columns: TableColumn<User>[] = [
     selector: (row) => row.email,
   },
   {
-    name: "Profile",
-    selector: (row) => row.profile,
+    name: "Profiles",
+    selector: (row) =>
+      row.userProfiles.map((up) => up.profile.title).join(", "),
   },
   {
-    name: "Passed Sessions",
-    selector: (row) => row.totalPassSession,
+    name: "YOE",
+    selector: (row) => row.yoe,
+    center: true,
   },
   {
-    name: "In-progress Sessions",
-    selector: (row) => row.totalInProgressSession,
-  },
-  {
-    name: "Failed Sessions",
-    selector: (row) => row.totalFailedSession,
-  },
-  {
-    name: "Progress",
-    cell: (row) => {
-      const completed = row.totalPassSession + row.totalFailedSession;
-      const total = row.totalSessions || 1;
-      const percentage = (completed / total) * 100;
-
-      return (
-        <div className="flex items-center gap-3 w-full">
-          {/* Progress Bar */}
-          <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-300"
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-
-          {/* Text */}
-          <span className="text-sm text-gray-600 min-w-[40px] text-right">
-            {completed}/{total}
-          </span>
-        </div>
-      );
-    },
+    name: "Modes",
+    cell: (row) => (
+      <div className="flex flex-wrap gap-1 py-1">
+        {row.modes?.length ? (
+          row.modes.map((mode) => (
+            <span
+              key={mode}
+              className="text-xs px-2 py-1 rounded-full bg-blue-50 text-blue-700 font-medium"
+            >
+              {mode}
+            </span>
+          ))
+        ) : (
+          <span className="text-sm text-gray-400">-</span>
+        )}
+      </div>
+    ),
+    grow: 1.5,
   },
 ];
 
@@ -65,11 +55,15 @@ export default function UsersDatatable({
   total,
   perPage,
   onPageChange,
-  onPerPageChange, 
+  onPerPageChange,
+  onLauchSession,
   loading,
-}: {
+  onEdit,
+}: Readonly<{
   onAddUser: () => void;
   onDeleteUser: (user: User) => void;
+  onEdit: (user: User) => void;
+  onLauchSession: (user: User) => void;
   data: User[];
   page: number;
   total: number;
@@ -77,11 +71,11 @@ export default function UsersDatatable({
   loading: boolean;
   onPageChange: (page: number) => void;
   onPerPageChange: (newPerPage: number, page: number) => void;
-}) {
+}>) {
   const router = useRouter();
 
   const handleRowClick = (row: User) => {
-    router.push(`/admin/dashboard/users/${row.id}`);
+    router.push(ROUTES.ADMIN.USER_DETAILS(row.id));
   };
 
   return (
@@ -99,7 +93,11 @@ export default function UsersDatatable({
       rowActions={[
         {
           label: "View",
-          onClick: (row) => router.push(`/admin/dashboard/users/${row.id}`),
+          onClick: (row) => router.push(ROUTES.ADMIN.USER_DETAILS(row.id)),
+        },
+        {
+          label: "Edit",
+          onClick: (row) => onEdit(row),
         },
         {
           label: "Delete",

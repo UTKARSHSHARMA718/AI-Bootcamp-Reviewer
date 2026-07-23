@@ -10,6 +10,7 @@ import useGetCostAnalytics from "../hooks/useGetCostAnalytics";
 import useGetSessionAnalytics from "../hooks/useGetSessionAnalytics";
 import Loader from "@/common/components/Loader";
 import ErrorCard from "@/common/components/ErrorCard";
+import { getErrorMessage } from "@/common/api/client";
 
 export default function DashboardPage() {
   const {
@@ -46,10 +47,10 @@ export default function DashboardPage() {
      <div className="flex-1 flex justify-center items-center h-full">
        <ErrorCard
         message={
-          userAnalyticsError?.response?.data?.message ||
-          costAnalyticsError?.response?.data?.message ||
-          sessionAnalyticsError?.response?.data?.message ||
-          "Seomthing went wrong while fetching analytics data."
+          getErrorMessage(userAnalyticsError?.response?.data?.message || "") ||
+          getErrorMessage(costAnalyticsError?.response?.data?.message || "") ||
+          getErrorMessage(sessionAnalyticsError?.response?.data?.message || "") ||
+          "Something went wrong while fetching analytics data."
         }
       />
      </div>

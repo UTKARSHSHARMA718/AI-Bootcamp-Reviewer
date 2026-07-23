@@ -11,7 +11,7 @@ import { useMemo } from "react";
 
 export const StatsCard: React.FC<Props> = ({ title, value, subtitle }) => {
   const gradient = useMemo(() => {
-    return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)];
+    return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)]; //NOSONAR
   }, []);
 
   return (

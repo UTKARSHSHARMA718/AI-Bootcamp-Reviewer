@@ -55,6 +55,7 @@ async function importVideos(filePath) {
           url,
           duration: durationInSeconds,
           topics,
+          type: 'BOOTCAMP'
         },
       });
 

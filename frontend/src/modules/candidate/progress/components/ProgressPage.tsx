@@ -1,13 +1,14 @@
 "use client";
 
 import useGetAllSessionsOfUser from "@/modules/admin/users/hooks/useGetAllSessionsOfUser";
-import CandidateReport from "./CandidateReport";
+import CandidateReportBootcamp from "./CandidateReport";
 import { useSession } from "next-auth/react";
 import Loader from "@/common/components/Loader";
 import ErrorCard from "@/common/components/ErrorCard";
 import { LightSessionDetails } from "@/modules/admin/users/users.type";
+import { SYSTEM_MODE } from "@/common/types/system.types";
 
-const ProgressPage = () => {
+const ProgressPage = ({ mode }: { mode: SYSTEM_MODE }) => {
   const { data } = useSession();
   const {
     data: sessionsData,
@@ -15,6 +16,7 @@ const ProgressPage = () => {
     error,
   } = useGetAllSessionsOfUser({
     userId: data?.user?.id || "",
+    mode: mode,
   });
 
   if (isLoading) {
@@ -33,11 +35,13 @@ const ProgressPage = () => {
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="max-w-5xl w-full mx-auto py-10 px-6 space-y-6">
         {/* TOP SECTION */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="flex justify-center items-center">
           {/* PROFILE CARD */}
-          <div className="bg-white rounded-xl shadow-sm p-6 flex flex-col items-center text-center border">
+          <div
+            className={`${mode === SYSTEM_MODE.AI_TRAINING ? "w-80" : ""} bg-white rounded-xl shadow-sm p-6 flex flex-col items-center text-center border`}
+          >
             <div className="relative">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xl font-semibold">
+              <div className="w-20 h-20 rounded-full bg-linear-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xl font-semibold">
                 {data?.user?.name?.charAt(0)?.toUpperCase() || "G"}
               </div>
 
@@ -46,34 +50,19 @@ const ProgressPage = () => {
             </div>
 
             <h2 className="mt-3 font-semibold text-gray-900">
-              {data?.user?.name || "HR user"}
+              {data?.user?.name || "--"}
             </h2>
 
-            <p className="text-sm text-gray-500">
-              {data?.user?.email || "hr.analyst@intelligentreviewer.com"}
-            </p>
-
-            <span className="mt-3 text-xs px-3 py-1 bg-blue-50 text-blue-600 rounded-full font-medium">
-              {data?.user?.profile || "PROFESSIONAL ANALYST"}
-            </span>
-          </div>
-
-          {/* PROGRESS CARD */}
-          <div className="md:col-span-2 bg-white rounded-xl shadow-sm p-6 border">
-            <InterviewProgressBar
-              totalSessions={sessionsData?.data?.totalSessions || 0}
-              completedSessions={sessionsData?.data?.totalSessionCompleted || 0}
-              passedSessions={sessionsData?.data?.totalPassedSession || 0}
-              failedSessions={sessionsData?.data?.totalFailedSession || 0}
-            />
+            <p className="text-sm text-gray-500">{data?.user?.email || "--"}</p>
           </div>
         </div>
+
         {/* SESSION LIST */}
         <SessionHistory
           title="Completed Sessions History:"
           sessions={sessionsData?.data?.completedSessions || []}
           renderItem={(session) => (
-            <CandidateReport
+            <CandidateReportBootcamp
               key={session.id}
               sessionNumber={session?.sessionNumber}
               session={session}
@@ -86,7 +75,7 @@ const ProgressPage = () => {
             title="In-progress Sessions:"
             sessions={sessionsData?.data?.inProgressSessions || []}
             renderItem={(session) => (
-              <CandidateReport
+              <CandidateReportBootcamp
                 key={session.id}
                 sessionNumber={session?.sessionNumber}
                 session={session}
@@ -105,11 +94,11 @@ function SessionHistory({
   title,
   sessions = [],
   renderItem,
-}: {
+}: Readonly<{
   title?: string;
   sessions: LightSessionDetails[];
   renderItem: (session: LightSessionDetails) => React.ReactNode;
-}) {
+}>) {
   return (
     <div>
       <div className="flex justify-between items-center mb-3">

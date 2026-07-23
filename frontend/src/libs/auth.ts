@@ -1,3 +1,4 @@
+import { SYSTEM_MODE } from "@/common/types/system.types";
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
@@ -21,8 +22,10 @@ declare module "next-auth" {
         profile: UserProfiles;
         id: string;
         name: string;
+        modes: SYSTEM_MODE[];
       };
     };
+    modes: SYSTEM_MODE[];
     role: string;
     profile?: UserProfiles;
   }
@@ -118,6 +121,7 @@ export const authOptions: NextAuthOptions = {
           name: user.data.user.name,
           profile: user.data.user.profile,
           id: user.data.user.id,
+          modes: user.data.user.modes,
           accessTokenExpires: user.data.expiresIn * 1000,
         };
       }
@@ -138,6 +142,7 @@ export const authOptions: NextAuthOptions = {
         session.user.name = token.name as string;
         session.user.profile = token.profile as UserProfiles;
         session.user.id = token.id as string;
+        session.user.modes = token.modes as SYSTEM_MODE[];
         session.accessToken = token.accessToken as string;
         session.refreshToken = token.refreshToken as string;
       }

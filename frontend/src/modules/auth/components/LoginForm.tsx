@@ -9,6 +9,9 @@ import { useLogin } from "../hooks/useLogin";
 import Logo from "@/common/components/Logo";
 import { toast } from "react-toastify";
 import Link from "next/link";
+import { USER_ROLE } from "@/common/types/user.types";
+import { SYSTEM_MODE } from "@/common/types/system.types";
+import { ROUTES } from "@/common/config/constant";
 
 export const LoginForm = () => {
   const router = useRouter();
@@ -23,10 +26,22 @@ export const LoginForm = () => {
     const res = await login(email, password);
 
     if (res?.ok) {
-      if (res.role === "ADMIN") {
-        router.push("/admin/dashboard");
+      if (res.role === USER_ROLE.ADMIN) {
+        router.push(ROUTES.ADMIN.USERS_MANAGEMENT);
       } else {
-        router.push("/candidate/dashboard");
+        switch (true) {
+          case res.modes?.includes(SYSTEM_MODE.AI_TRAINING) && res.modes?.includes(SYSTEM_MODE.BOOTCAMP):
+            router.push(ROUTES.CANDIDATE.MODES);
+            break;
+          case res.modes?.includes(SYSTEM_MODE.AI_TRAINING):
+            router.push(ROUTES.CANDIDATE.AI_TRAINING.SESSION);
+            break;
+          case res.modes?.includes(SYSTEM_MODE.BOOTCAMP):
+            router.push(ROUTES.CANDIDATE.BOOTCAMP.SESSION);
+            break;
+          default:
+            toast.error("No valid mode found");
+        }
       }
     } else {
       toast.error("Invalid credentials");
@@ -70,7 +85,7 @@ export const LoginForm = () => {
         {/* Forgot password */}
         <div className="text-right -mt-2">
           <Link
-            href="/forgot-password"
+            href={ROUTES.COMMON.FORGOT_PASSWORD}
             className="text-sm text-blue-600 hover:underline"
           >
             Forgot Password?

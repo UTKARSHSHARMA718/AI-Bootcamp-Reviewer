@@ -1,3 +1,5 @@
+import { SYSTEM_MODE } from "@/common/types/system.types";
+
 export interface TopicEvaluations {
   topicId: string;
   passed: boolean;
@@ -18,4 +20,8 @@ export interface GetSessionProgressResponse {
   overAllFeedback: string;
   createdAt: string;
   updatedAt: string;
+  rawReportOutput: any;
+  session: {
+    type: SYSTEM_MODE
+  }
 }

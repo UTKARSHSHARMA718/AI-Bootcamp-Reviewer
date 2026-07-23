@@ -1,12 +1,12 @@
 import { DeleteUserPayload, DeleteUserResponse } from "../users.type";
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
 import {  deleteUser } from "../api";
-import { ApiClientResponse } from "@/common/api/client";
+import { ApiClientResponse, ApiErrorResponse } from "@/common/api/client";
 
 const useDeleteUser = (
   options?: UseMutationOptions<
     ApiClientResponse<DeleteUserResponse>,
-    Error,
+    ApiErrorResponse,
     DeleteUserPayload
   >,
 ) => {

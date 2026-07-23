@@ -13,9 +13,9 @@ interface TopicGridProps {
 export const TopicGrid: React.FC<TopicGridProps> = ({ topics }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-      {topics.map((topic, index) => (
+      {topics.map((topic) => (
         <TopicTile
-          key={index}
+          key={topic?.title}
           title={topic.title}
           result={topic.result}
           feedback={topic.feedback}

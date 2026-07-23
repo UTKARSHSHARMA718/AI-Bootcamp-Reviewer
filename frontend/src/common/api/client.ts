@@ -14,11 +14,19 @@ export interface ApiErrorResponse {
     data: {
       success: boolean;
       error: string;
-      message: string;
+      message: string | string[];
     };
   };
 
   message: string;
+}
+
+export const getErrorMessage = (msg : string | string[]) => {
+  if (Array.isArray(msg)) {
+    return msg.join("\n");
+  } else {
+    return msg;
+  }
 }
 
 export const axiosInstance = axios.create({

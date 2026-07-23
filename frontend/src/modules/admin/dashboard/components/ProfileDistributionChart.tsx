@@ -86,8 +86,8 @@ export const ProfileDistributionChart: React.FC<Props> = ({ data }) => {
               stroke="white"
               strokeWidth={2}
             >
-              {chartData.map((_, index) => (
-                <Cell key={index} fill={COLORS[index % COLORS.length]} />
+              {chartData.map((t, index) => (
+                <Cell key={t.profile} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
 

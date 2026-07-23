@@ -1,5 +1,6 @@
 "use client";
 
+import { ROUTES } from "@/common/config/constant";
 import Link from "next/link";
 
 export default function NotFound() {
@@ -16,7 +17,7 @@ export default function NotFound() {
       </p>
 
       <Link
-        href="/login"
+        href={ROUTES.COMMON.LOGIN}
         className="px-6 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg transition"
       >
         Go to Login

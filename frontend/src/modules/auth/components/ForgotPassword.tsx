@@ -8,6 +8,8 @@ import React, { useState } from "react";
 import { useForgotPassword } from "../hooks/useForgotPassword";
 import { toast } from "react-toastify";
 import Link from "next/link";
+import { ROUTES } from "@/common/config/constant";
+import { getErrorMessage } from "@/common/api/client";
 
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -15,10 +17,10 @@ const ForgotPassword: React.FC = () => {
   const { mutate, isPending, isSuccess, isError, error, data } =
     useForgotPassword({
       onSuccess: (data) => {
-        toast.success(data.message);
+        toast.success(data.data?.message || "Reset link sent to your email");
       },
       onError: (error) => {
-        toast.error(error.response?.data?.message);
+        toast.error(getErrorMessage(error.response?.data?.message) || "Failed to send reset link");
       },
     });
 
@@ -74,7 +76,7 @@ const ForgotPassword: React.FC = () => {
 
       {/* Back to login */}
       <div className="text-center mt-4">
-        <Link href="/login" className="text-sm text-blue-600 hover:underline">
+        <Link href={ROUTES.COMMON.LOGIN} className="text-sm text-blue-600 hover:underline">
           Back to Login
         </Link>
       </div>

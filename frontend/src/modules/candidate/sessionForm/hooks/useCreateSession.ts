@@ -4,7 +4,7 @@ import {
   CreateNewSessionPayload,
   CreateNewSessionResponse,
 } from "../sessions.types";
-import { createNewSession } from "../api";
+import { createNewBootcampSession } from "../api";
 
 const useCreateSession = (
   options?: UseMutationOptions<
@@ -14,7 +14,7 @@ const useCreateSession = (
   >,
 ) => {
   return useMutation({
-    mutationFn: (payload) => createNewSession(payload.topicIds),
+    mutationFn: (payload) => createNewBootcampSession(payload),
     ...options,
   });
 };

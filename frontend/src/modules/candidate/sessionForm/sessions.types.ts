@@ -1,8 +1,10 @@
+import { SYSTEM_MODE } from "@/common/types/system.types";
 import { SessionDetails } from "@/modules/admin/users/users.type";
 
 export interface GetTopicsPayload {
   page: number;
   perPage: number;
+  mode?: SYSTEM_MODE;
 }
 
 export interface Topic {
@@ -20,6 +22,7 @@ export interface GetTopicsResponse {
   total: number;
   page: number;
   perPage: number;
+  hasMore: boolean;
 }
 
 export interface GetUserSessionsHistoryResponse {
@@ -33,6 +36,10 @@ export interface GetUserSessionsHistoryResponse {
 
 export interface CreateNewSessionPayload {
   topicIds: string[];
+  mode: SYSTEM_MODE;
+  isSelectAll?: boolean;
+  profileId: string;
+  candidateId: string;
 }
 
 export interface CreateNewSessionResponse {
@@ -44,6 +51,11 @@ export interface CreateNewSessionResponse {
   };
   count: number;
 }
+
+export interface CreateAiTrainingSessionResponse extends Omit<
+  CreateNewSessionResponse,
+  "count"
+> {}
 
 export interface GetSessionDetailsPayload {
   sessionId: string;

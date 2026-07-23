@@ -2,11 +2,13 @@
 
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
+import { FiMessageSquare } from "react-icons/fi";
 
 type TranscriptItem = {
   role: "user" | "bot";
   text?: string;
   message?: string;
+  id?: string;
 };
 
 interface TranscriptProps {
@@ -18,23 +20,43 @@ const Transcript: React.FC<TranscriptProps> = ({ transcripts, className }) => {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    // Scroll to the bottom when the transcripts change
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop =
         scrollContainerRef.current.scrollHeight;
     }
-  }, [transcripts]); // Runs whenever the 'transcripts' prop changes
+  }, [transcripts]);
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 flex flex-col flex-1 min-h-0 gap-4">
+    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl shadow-xl shadow-black/40 p-4 flex flex-col flex-1 min-h-0 gap-4">
+      {/* Header */}
+      <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_6px_2px_rgba(52,211,153,0.4)]" />
+          <p className="text-xs font-semibold tracking-widest uppercase text-zinc-400">
+            Transcript
+          </p>
+        </div>
+        {transcripts.length > 0 && (
+          <span className="text-xs text-zinc-600 tabular-nums">
+            {transcripts.length} message{transcripts.length !== 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
+
+      {/* Messages */}
       <div
         ref={scrollContainerRef}
-        className={`${className} flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto`}
+        className={clsx(
+          className,
+          "flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto",
+          "scrollbar-thin scrollbar-track-transparent scrollbar-thumb-zinc-800 pr-1",
+        )}
       >
         {transcripts.length === 0 && (
-          <p className="text-sm text-gray-400 text-center py-6">
-            No transcript available!
-          </p>
+          <div className="flex flex-col items-center justify-center py-12 gap-3 text-zinc-600">
+            <FiMessageSquare className="w-7 h-7 opacity-40" />
+            <p className="text-sm text-zinc-600">No transcript available</p>
+          </div>
         )}
 
         {transcripts.map((item, index) => {
@@ -42,26 +64,44 @@ const Transcript: React.FC<TranscriptProps> = ({ transcripts, className }) => {
 
           return (
             <div
-              key={index}
+              key={item?.text ?? item?.id ?? index}
               className={clsx(
                 "flex w-full",
                 isUser ? "justify-end" : "justify-start",
               )}
             >
+              {/* Bot avatar dot */}
+              {!isUser && (
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center mt-1 mr-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+                </div>
+              )}
+
               <div
                 className={clsx(
-                  "max-w-[75%] px-4 py-2 rounded-lg text-sm",
+                  "max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed",
                   isUser
-                    ? "bg-gray-900 text-white"
-                    : "bg-gray-100 text-gray-800",
+                    ? "bg-zinc-100 text-zinc-900 rounded-br-sm shadow-sm"
+                    : "bg-zinc-800 text-zinc-200 border border-zinc-700/60 rounded-bl-sm shadow-md shadow-black/20",
                 )}
               >
-                <p className="text-xs font-semibold mb-1 opacity-70">
+                <p
+                  className={clsx(
+                    "text-[10px] font-bold mb-1 tracking-wider uppercase",
+                    isUser ? "text-zinc-400" : "text-zinc-500",
+                  )}
+                >
                   {isUser ? "You" : "Reviewer"}
                 </p>
-
-                <p className="leading-relaxed">{item?.text || item?.message}</p>
+                <p>{item?.text || item?.message}</p>
               </div>
+
+              {/* User avatar dot */}
+              {isUser && (
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-zinc-200 border border-zinc-300 flex items-center justify-center mt-1 ml-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
+                </div>
+              )}
             </div>
           );
         })}

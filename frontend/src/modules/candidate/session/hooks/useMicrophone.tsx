@@ -24,7 +24,7 @@ export function useMicrophone() {
     setError(null);
 
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (!navigator?.mediaDevices?.getUserMedia) {
         setStatus("error");
         setError("Media devices API not supported");
         return;

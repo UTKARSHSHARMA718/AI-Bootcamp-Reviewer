@@ -10,6 +10,9 @@ type CommonModalProps = {
   children: ReactNode;
   width?: string;
   isHideCloseButton?: boolean;
+  className?: string;
+  headerClassName?: string;
+  titleClassName?: string;
 };
 
 Modal.setAppElement("body");
@@ -21,13 +24,16 @@ export default function CommonModal({
   children,
   width = "500px",
   isHideCloseButton = false,
-}: CommonModalProps) {
+  className = "",
+  headerClassName = "",
+  titleClassName = "",
+}: Readonly<CommonModalProps>) {
   return (
     <Modal
       isOpen={isOpen}
       onRequestClose={onClose}
       overlayClassName="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-      className="bg-white rounded-lg shadow-lg outline-none p-6"
+      className={`${className} bg-white rounded-lg shadow-lg outline-none p-6`}
       style={{
         content: {
           width,
@@ -36,8 +42,10 @@ export default function CommonModal({
         },
       }}
     >
-      <div className="flex justify-between items-center mb-4">
-        {title && <h2 className="text-lg font-semibold">{title}</h2>}
+      <div
+        className={`${headerClassName} flex justify-between items-center mb-4`}
+      >
+        {title && <h2 className={`${titleClassName} text-lg font-semibold`}>{title}</h2>}
 
         {!isHideCloseButton && (
           <button

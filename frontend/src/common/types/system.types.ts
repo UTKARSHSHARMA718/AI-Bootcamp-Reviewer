@@ -1,0 +1,4 @@
+export enum SYSTEM_MODE {
+  BOOTCAMP = "BOOTCAMP",
+  AI_TRAINING = "AI_TRAINING",
+}

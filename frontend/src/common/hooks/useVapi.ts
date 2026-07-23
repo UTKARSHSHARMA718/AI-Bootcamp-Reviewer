@@ -148,7 +148,7 @@ export const useVapi = ({
         return [
           ...prev,
           {
-            id: `${role}-${Date.now()}-${Math.random()}`,
+            id: `${role}-${Date.now()}`,
             role,
             text,
             timestamp: new Date(),

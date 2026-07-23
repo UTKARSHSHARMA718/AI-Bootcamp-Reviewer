@@ -13,6 +13,9 @@ import useGetSessionProgress from "../hooks/useGetSessionProgress";
 import SessionReportDetails from "@/modules/admin/users/components/SessionReportDetails";
 import clsx from "clsx";
 import { BiFile } from "react-icons/bi";
+import { SYSTEM_MODE } from "@/common/types/system.types";
+import AiTrainingReport from "@/modules/admin/users/components/CandidateReport";
+import { getErrorMessage } from "@/common/api/client";
 
 interface Props {
   sessionNumber: number;
@@ -33,9 +36,9 @@ const renderChips = (chips: TopicEvaluation[]) => {
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {visible.map((chip, index) => (
+      {visible.map((chip) => (
         <span
-          key={index}
+          key={chip?.title}
           className={clsx(
             "px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded-full",
             chip.passed
@@ -65,7 +68,7 @@ function SessionCard({ session, sessionNumber }: any) {
       <div className="flex items-start gap-3">
         {/* icon */}
         <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
-          <BiFile size={30}/>
+          <BiFile size={30} />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -83,13 +86,15 @@ function SessionCard({ session, sessionNumber }: any) {
       </div>
 
       {/* RIGHT */}
-     {isResultAvailable && <span
-        className={`text-xs font-semibold px-3 py-1 rounded-full ${
-          isPass ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-        }`}
-      >
-        {isPass ? "PASSED" : "FAILED"}
-      </span>}
+      {isResultAvailable && (
+        <span
+          className={`text-xs font-semibold px-3 py-1 rounded-full ${
+            isPass ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+          }`}
+        >
+          {isPass ? "PASSED" : "FAILED"}
+        </span>
+      )}
     </div>
   );
 }
@@ -118,6 +123,7 @@ const CandidateReportContent: React.FC<{ sessionId: string }> = ({
 }) => {
   const { isLoading, data, error } = useGetSessionProgress({ sessionId });
 
+  const type = data?.data?.session?.type;
   if (isLoading) {
     return (
       <div className="py-6 flex justify-center">
@@ -127,7 +133,11 @@ const CandidateReportContent: React.FC<{ sessionId: string }> = ({
   }
 
   if (error) {
-    return <ErrorCard message={error?.response?.data?.message} />;
+    return <ErrorCard message={getErrorMessage(error?.response?.data?.message || "")} />;
+  }
+
+  if (type === SYSTEM_MODE.AI_TRAINING) {
+    return <AiTrainingReport data={data?.data?.rawReportOutput} isCandidateView />;
   }
 
   const report = data?.data;

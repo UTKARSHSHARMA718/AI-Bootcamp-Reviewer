@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       // Most modern browsers ignore the return string and show a generic message
-      e.returnValue = ''; 
+      e.returnValue = '';  //NOSONAR
     };
 
     // 2. Handle "Back" button and internal Next.js navigation

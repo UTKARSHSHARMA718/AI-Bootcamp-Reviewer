@@ -7,6 +7,8 @@ import { Input } from "@/common/components/Input";
 import { AuthCard } from "@/modules/auth/components/AuthCard";
 import { useResetPassword } from "../hooks/useResetPassword";
 import Link from "next/link";
+import { ROUTES } from "@/common/config/constant";
+import { getErrorMessage } from "@/common/api/client";
 
 const ResetPassword = () => {
   const [verificationToken, setVerificationToken] = useState("");
@@ -19,12 +21,10 @@ const ResetPassword = () => {
       setError("");
     },
     onError: (error) => {
-      // Try to get the message from error.response.data.message, fallback to error.message
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "An error occurred.";
-      setError(message);
+      setError(
+        getErrorMessage(error?.response?.data?.message) ||
+          "Failed to reset password",
+      );
     },
   });
 
@@ -107,7 +107,10 @@ const ResetPassword = () => {
 
       {/* Back to login */}
       <div className="text-center mt-4">
-        <Link href="/login" className="text-sm text-blue-600 hover:underline">
+        <Link
+          href={ROUTES.COMMON.LOGIN}
+          className="text-sm text-blue-600 hover:underline"
+        >
           Back to Login
         </Link>
       </div>

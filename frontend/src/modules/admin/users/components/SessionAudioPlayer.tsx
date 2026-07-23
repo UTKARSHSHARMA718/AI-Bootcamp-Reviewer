@@ -1,5 +1,7 @@
 "use client";
 
+import { FiMic, FiMicOff } from "react-icons/fi";
+
 interface Props {
   audioUrl: string | null;
 }
@@ -7,21 +9,37 @@ interface Props {
 const SessionAudioPlayer: React.FC<Props> = ({ audioUrl }) => {
   if (!audioUrl) {
     return (
-      <p className="text-sm text-gray-500">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-zinc-900/60 border border-zinc-800 text-zinc-500 text-sm">
+        <FiMicOff className="w-3.75 h-3.75 opacity-50" />
         Audio recording not available.
-      </p>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium text-gray-800">Session Audio</p>
+      {/* Label */}
+      <div className="flex items-center gap-2">
+       <FiMic className="w-2.75 h-2.75 text-zinc-400" />
+        <p className="text-xs font-semibold tracking-widest uppercase text-zinc-400">
+          Session Audio
+        </p>
+      </div>
 
-      <audio
-        controls
-        src={audioUrl}
-        className="w-full"
-      />
+      {/* Player wrapper */}
+      <div className="rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3 shadow-inner shadow-black/30">
+        <audio
+          controls
+          src={audioUrl}
+          className="w-full h-8 [&::-webkit-media-controls-panel]:bg-transparent [&::-webkit-media-controls-current-time-display]:text-zinc-300 [&::-webkit-media-controls-time-remaining-display]:text-zinc-500"
+          style={{
+            filter: "invert(1) hue-rotate(180deg)",
+            opacity: 0.9,
+          }}
+        >
+          <track kind="captions" />
+        </audio>
+      </div>
     </div>
   );
 };

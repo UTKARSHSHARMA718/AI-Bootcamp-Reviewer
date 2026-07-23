@@ -19,7 +19,7 @@ export const useLogin = () => {
     
     setLoading(false);
 
-    return {...res, role: session?.user?.role };
+    return {...res, role: session?.user?.role , modes: session?.user?.modes};
   };
 
   return { login, loading };

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CandidateProfile, Role } from '@prisma/client';
+import { Role } from '@prisma/client';
+import { ProfilesService } from 'src/profiles/profiles.service';
 import { SessionsService } from 'src/sessions/sessions.service';
 import { UsersService } from 'src/users/users.service';
 
@@ -7,7 +8,9 @@ import { UsersService } from 'src/users/users.service';
 export class AnalyticsService {
   constructor(
     private readonly usersService: UsersService,
+    private readonly userProfilesService: ProfilesService,
     private readonly sessionsService: SessionsService,
+    private readonly profilesService: ProfilesService,
   ) {}
 
   async getUsersAnalytics() {
@@ -30,34 +33,37 @@ export class AnalyticsService {
       },
     });
 
-    // find users with 0, 5 and in between sessions count
+    // users with < 5 sessions
     const usersWithSomeSessions = users.filter(
       (user) => user._count.sessions < 5,
     ).length;
+
     const maxSessions = parseInt(process.env.MAX_SESSION_COUNT);
+
+    // users who completed all sessions
     const userCompletedAllSessions = users.filter(
-      (user) => user._count.sessions == maxSessions,
+      (user) => user._count.sessions === maxSessions,
     ).length;
 
-    const allProfiles = Object.keys(CandidateProfile);
+    const { profiles } = await this.profilesService.getAll({
+      page: 1,
+      perPage: 1000,
+    });
 
-    const profiles = await Promise.all(
-      allProfiles.map(async (profile) => {
-        const ans = { profile: profile, count: 0 };
-        ans.count = await this.usersService.getUserCount({
-          where: {
-            role: Role.USER,
-            profile: profile as CandidateProfile,
-          },
-        });
-        return ans;
+    const updatedProfiles = await Promise.all(
+      profiles.map(async (profile) => {
+        const count = await this.userProfilesService.getProfileUserCount(
+          profile.id,
+        );
+
+        return { profile, count };
       }),
     );
 
     return {
       totalUsers,
       userCompletedAllSessions,
-      profiles,
+      profiles: updatedProfiles,
       usersWithSomeSessions,
     };
   }

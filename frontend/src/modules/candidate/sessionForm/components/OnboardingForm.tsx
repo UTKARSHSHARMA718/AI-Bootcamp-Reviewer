@@ -55,8 +55,9 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
 
       {/* Name Field */}
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-2">Your Name *</label>
+        <label htmlFor="name" className="block text-sm font-medium mb-2">Your Name *</label>
         <input
+          id="name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -68,7 +69,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
       {/* Topics Section */}
       <div className="mb-6">
         <label className="block text-sm font-medium mb-4">
-          Select Topics *
+          <p> Select Topics *</p>
           <span className="ml-2 text-gray-500 text-xs">
             ({selectedTopics.size} selected)
           </span>

@@ -7,6 +7,8 @@ import {
   DeleteUserResponse,
   DeleteUserSessionPayload,
   DeleteUserSessionResponse,
+  EditUserPayload,
+  EditUserResponse,
   GetAllSessionsOfUserPayload,
   GetAllSessionsOfUserResponse,
   GetUserDetailsPayload,
@@ -22,6 +24,14 @@ export const addNewUser = (data: AddUserPayload) => {
     data: data,
   });
 };
+
+export const editUser = (data: EditUserPayload) => {
+  const { userId, ...rest } = data;
+  return apiClient<EditUserResponse>(`/users/${userId}`, {
+    method: "PUT",
+    data: rest,
+  });
+}
 
 export const getUserProfiles = () => {
   return apiClient<UserProfileResponse>("/users/profiles/list", {
@@ -52,8 +62,13 @@ export const getUserDetails = ({ userId }: GetUserDetailsPayload) => {
 
 export const getAllSessionsOfUser = ({
   userId,
+  mode,
 }: GetAllSessionsOfUserPayload) => {
-  return apiClient<GetAllSessionsOfUserResponse>(`/sessions/user/${userId}`, {
+  let url = `/sessions/user/${userId}`;
+  if (mode) {
+    url += `?mode=${mode}`;
+  }
+  return apiClient<GetAllSessionsOfUserResponse>(url, {
     method: "GET",
   });
 };

@@ -15,6 +15,8 @@ import Image from "next/image";
 import InterviewGuidelinesModal from "./GuidlinesPage";
 import useFullScreen from "@/common/hooks/useFullScreen";
 import { toast } from "react-toastify";
+import { ROUTES } from "@/common/config/constant";
+import useRoute from "@/common/hooks/useRoute";
 
 const SessionPage = ({ sessionId }: { sessionId: string }) => {
   const [showStopConfirm, setShowStopConfirm] = useState(false);
@@ -26,6 +28,7 @@ const SessionPage = ({ sessionId }: { sessionId: string }) => {
   const [pendingStart, setPendingStart] = useState(false);
   const [isSpeedTestModalOpen, setIsSpeedTestModalOpen] = useState(true);
   const { enterFullScreen, exitFullScreen } = useFullScreen();
+  const {isOnAITrainingPage, isOnBootcampPage} = useRoute()
 
   const {
     requestMicAndStart,
@@ -49,7 +52,12 @@ const SessionPage = ({ sessionId }: { sessionId: string }) => {
     onStartCallback: () => setIsLoading(false),
     onEndCallback: () => {
       setIsLoading(false);
-      router.push("/candidate/dashboard");
+      if(isOnAITrainingPage){
+        router.push(ROUTES.CANDIDATE.AI_TRAINING.SESSION);
+      }
+      else if(isOnBootcampPage){
+        router.push(ROUTES.CANDIDATE.BOOTCAMP.SESSION);
+      }
     },
   });
 
@@ -226,7 +234,7 @@ function formatDurationHHMMSS(callDuration: number) {
   return `${hours}:${minutes}:${seconds}`;
 }
 
-function AudioVisualizer({ isSpeaking }: { isSpeaking: boolean }) {
+function AudioVisualizer({ isSpeaking }: Readonly<{ isSpeaking: boolean }>) {
   if (isSpeaking)
     return (
       <Image

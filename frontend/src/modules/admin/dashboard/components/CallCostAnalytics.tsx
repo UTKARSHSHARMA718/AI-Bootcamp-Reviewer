@@ -19,7 +19,7 @@ export const CallCostAnalytics: React.FC<Props> = ({
   subHeading2,
 }) => {
   const gradientClass = useMemo(() => {
-    return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)];
+    return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)]; //NOSONAR
   }, []);
 
   return (

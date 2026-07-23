@@ -1,5 +1,7 @@
 import { apiClient } from "@/common/api/client";
 import {
+  CreateAiTrainingSessionResponse,
+  CreateNewSessionPayload,
   CreateNewSessionResponse,
   GetSessionDetailsResponse,
   GetTopicsPayload,
@@ -9,12 +11,13 @@ import {
 } from "./sessions.types";
 
 export const getTopics = (data: GetTopicsPayload) => {
-  return apiClient<GetTopicsResponse>(
-    `/sessions/topics?page=${data.page}&pageSize=${data.perPage}`,
-    {
-      method: "GET",
-    },
-  );
+  let queryString = `/sessions/topics?page=${data.page}&pageSize=${data.perPage}`;
+  if (data?.mode) {
+    queryString += `&mode=${data.mode}`;
+  }
+  return apiClient<GetTopicsResponse>(queryString, {
+    method: "GET",
+  });
 };
 
 export const getUserSessionHistory = () => {
@@ -23,10 +26,16 @@ export const getUserSessionHistory = () => {
   });
 };
 
-export const createNewSession = (topicIds: string[]) => {
+export const createNewBootcampSession = (payload: CreateNewSessionPayload) => {
   return apiClient<CreateNewSessionResponse>(`/sessions`, {
     method: "POST",
-    data: { topicIds },
+    data: payload,
+  });
+};
+
+export const createNewAITrainingSession = () => {
+  return apiClient<CreateAiTrainingSessionResponse>(`/sessions/ai-training`, {
+    method: "POST",
   });
 };
 

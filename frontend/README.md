@@ -92,3 +92,21 @@ The web application consists of two main interfaces:
     * Name, email, and profile information
     * Detailed reports of all previous sessions
 
+
+
+
+delete user not working - done
+ 
+allow to create new session every mode at least one - done
+ 
+remove all the invalid values/ entries in the transcription - done
+ 
+add multi-delete option for topics - done
+
+add confirmation modal for deleting anything, like topics - done
+
+option for editing the topic title / name - in-progress
+
+add max length limits to inputs - in-progress
+
+improve the report evaluation section for admin - done

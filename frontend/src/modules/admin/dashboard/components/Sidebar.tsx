@@ -1,12 +1,11 @@
 import CommonSidebar from "@/common/components/CommonSidebar";
-import { FaUsersGear } from "react-icons/fa6";
-import { BiSolidDashboard } from "react-icons/bi";
+import { ROUTES } from "@/common/config/constant";
 
 export const Sidebar = ({ className }: { className?: string }) => {
   return (
     <CommonSidebar
       className={className}
-      items={SIDEBAR_ITEMS}
+      groups={SIDEBAR_ITEMS}
       logoRedirect="/admin/dashboard"
     />
   );
@@ -14,13 +13,24 @@ export const Sidebar = ({ className }: { className?: string }) => {
 
 const SIDEBAR_ITEMS = [
   {
-    label: "Dashboard",
-    href: "/admin/dashboard",
-    icon: <BiSolidDashboard size={25} />,
+    title: "General",
+    items: [
+      { label: "Users", href: ROUTES.ADMIN.USERS_MANAGEMENT },
+      { label: "Profiles", href: ROUTES.ADMIN.PROFILES_MANAGEMENT },
+      { label: "Sessions", href: ROUTES.ADMIN.SESSIONS_MANAGEMENT },
+    ],
   },
   {
-    label: "Users",
-    href: "/admin/dashboard/users",
-    icon: <FaUsersGear size={25} />,
+    title: "AI Training",
+    items: [
+
+      { label: "Topics", href: ROUTES.ADMIN.AI_TRAINING.TOPICS },
+    ],
+  },
+  {
+    title: "Bootcamp",
+    items: [
+      { label: "Topics", href: ROUTES.ADMIN.BOOTCAMP.TOPICS },
+    ],
   },
 ];

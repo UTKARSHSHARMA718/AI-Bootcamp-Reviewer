@@ -41,7 +41,7 @@ const InterviewGuidelinesModal: FC<Props> = ({
 
   useEffect(() => {
     if (speedTestDone) {
-      if (downloadSpeed! < minDownloadMbps || uploadSpeed! < minUploadMbps) {
+      if (downloadSpeed < minDownloadMbps || uploadSpeed < minUploadMbps) {
         setSpeedWarning(
           `Speed below minimum. Need ≥${minDownloadMbps} Mbps download and ≥${minUploadMbps} Mbps upload.`,
         );
@@ -144,12 +144,12 @@ const InterviewGuidelinesModal: FC<Props> = ({
                 <InfoRow
                   label="Your Download"
                   value={`${downloadSpeed} Mbps`}
-                  highlight={downloadSpeed! >= minDownloadMbps ? "ok" : "fail"}
+                  highlight={downloadSpeed >= minDownloadMbps ? "ok" : "fail"}
                 />
                 <InfoRow
                   label="Your Upload"
                   value={`${uploadSpeed} Mbps`}
-                  highlight={uploadSpeed! >= minUploadMbps ? "ok" : "fail"}
+                  highlight={uploadSpeed >= minUploadMbps ? "ok" : "fail"}
                 />
               </div>
             )}
@@ -227,12 +227,12 @@ const StepperHeader = ({ currentStep }: { currentStep: Step }) => {
         {STEPS.map((label, i) => {
           const step = (i + 1) as Step;
 
-          const state =
-            step < currentStep
-              ? "done"
-              : step === currentStep
-                ? "active"
-                : "pending";
+          const getState = () => {
+            if (step < currentStep) return "done";
+            if (step === currentStep) return "active";
+            return "pending";
+          };
+          const state = getState();
           return (
             <div
               key={label}
@@ -305,16 +305,24 @@ const InfoRow = ({
   label: string;
   value: React.ReactNode;
   highlight?: "ok" | "fail";
-}) => (
-  <div className="flex justify-between text-sm px-3 py-2">
-    <span className="text-gray-500">{label}</span>
-    <span
-      className={`font-medium ${highlight === "ok" ? "text-green-700" : highlight === "fail" ? "text-red-600" : "text-gray-800"}`}
-    >
-      {value}
-    </span>
-  </div>
-);
+}) => {
+  const highlightMap: Record<string, string> = {
+    ok: "text-green-700",
+    fail: "text-red-600",
+  };
+  const highlightClass = highlightMap[highlight ?? ""] || "text-gray-800";
+  
+  return (
+    <div className="flex justify-between text-sm px-3 py-2">
+      <span className="text-gray-500">{label}</span>
+      <span
+        className={`font-medium ${highlightClass}`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+};
 
 const StatusRow = ({ label, status }: { label: string; status: string }) => {
   const map: Record<string, { label: string; className: string }> = {

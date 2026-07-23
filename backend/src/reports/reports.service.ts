@@ -14,7 +14,10 @@ export class ReportsService {
     return this.reportsRepository.find(where);
   }
 
-  async getUniqueReport(where: Prisma.ReportsWhereUniqueInput) {
-    return this.reportsRepository.findUnique(where);
+  async getUniqueReport(where: Prisma.ReportsWhereUniqueInput, options?:{
+    select?: Prisma.ReportsSelect;
+    include?: Prisma.ReportsInclude;
+  }) {
+    return this.reportsRepository.findUnique(where, options);
   }
 }
